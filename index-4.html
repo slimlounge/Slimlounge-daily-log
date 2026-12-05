@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>슬림라운지 · 오늘의 한 걸음</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-soft: #efeae0;
+      --ink: #242622;
+      --muted: #6e7268;
+      --line: #e2dcd0;
+      --sage: #5c7a67;
+      --sage-soft: #e6eee8;
+      --sage-deep: #435c4c;
+      --terra: #c87d55;
+      --terra-soft: #f7ebe3;
+      --water: #4b86a8;
+      --water-soft: #e6f0f6;
+      --shadow: 0 6px 24px rgba(36, 38, 34, 0.06);
+      --radius: 18px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #171916;
+        --surface: #21241f;
+        --surface-soft: #2b2f28;
+        --ink: #f1efe9;
+        --muted: #a1a59b;
+        --line: #33382f;
+        --sage: #7fa28b;
+        --sage-soft: #25332a;
+        --sage-deep: #98baa4;
+        --terra: #df956c;
+        --terra-soft: #36271f;
+        --water: #6aa7ca;
+        --water-soft: #1f2e38;
+        --shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      line-height: 1.5;
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    }
+
+    .wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 18px 16px 24px;
+    }
+
+    /* Header */
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--sage-deep);
+      background: var(--sage-soft);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .member-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hero {
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      margin: 0 0 4px;
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* 7-day strip */
+    .week-strip {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .day-btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .day-btn:active {
+      transform: scale(0.96);
+    }
+
+    .day-btn .dow {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .day-btn .dom {
+      font-family: "JetBrains Mono", Pretendard, monospace;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .day-btn .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: transparent;
+      margin-top: 2px;
+    }
+
+    .day-btn.has-log .dot {
+      background: var(--sage);
+    }
+
+    .day-btn.active {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #ffffff;
+    }
+
+    .day-btn.active .dow {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .day-btn.active.has-log .dot {
+      background: #ffffff;
+    }
+
+    /* Stamp progress */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .stamp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .stamp-title {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stamp-count {
+      font-family: "JetBrains Mono", Pretendard, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--sage-deep);
+    }
+
+    .stamp-grid {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .stamp-cell {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "JetBrains Mono", Pretendard, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .stamp-cell.filled {
+      background: var(--sage-soft);
+      color: var(--sage-deep);
+      border: 1px solid var(--sage);
+    }
+
+    /* Form sections */
+    .date-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .date-row label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .date-input {
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-family: "JetBrains Mono", Pretendard, monospace;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .sec-label {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .sec-hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Photo upload */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .photo-add {
+      aspect-ratio: 1;
+      border: 1.5px dashed var(--sage);
+      background: var(--sage-soft);
+      color: var(--sage-deep);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      padding: 8px;
+    }
+
+    .photo-add input {
+      display: none;
+    }
+
+    .photo-item {
+      aspect-ratio: 1;
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+    }
+
+    .photo-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-del {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0, 0, 0, 0.65);
+      color: #ffffff;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Water tracker */
+    .water-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--water-soft);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .water-val {
+      font-family: "JetBrains Mono", Pretendard, monospace;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--water);
+    }
+
+    .water-unit {
+      font-size: 14px;
+      font-weight: 600;
+      margin-left: 3px;
+    }
+
+    .water-bar-bg {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .water-bar-fill {
+      height: 100%;
+      background: var(--water);
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+
+    .water-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip-btn.water-add {
+      background: var(--water-soft);
+      border-color: transparent;
+      color: var(--water);
+    }
+
+    .chip-btn.active {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #ffffff;
+    }
+
+    /* Inputs */
+    textarea,
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea:focus,
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      border-color: var(--sage);
+      background: var(--surface);
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    /* Praise card */
+    .praise-card {
+      background: linear-gradient(135deg, var(--terra-soft), var(--surface));
+      border-color: rgba(200, 125, 85, 0.35);
+    }
+
+    /* Daily affirmation */
+    .quote-banner {
+      background: linear-gradient(135deg, var(--sage-soft), var(--surface));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .quote-icon {
+      font-size: 20px;
+      line-height: 1.2;
+    }
+
+    .quote-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--sage-deep);
+      margin-bottom: 2px;
+    }
+
+    .quote-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .caffeine-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .guide-toggle {
+      margin-top: 10px;
+      width: 100%;
+      border: 1px dashed var(--sage);
+      background: var(--sage-soft);
+      color: var(--sage-deep);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .guide-panel {
+      display: none;
+      margin-top: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .guide-panel.open {
+      display: block;
+    }
+
+    .guide-timing {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+
+    .guide-timing strong {
+      color: var(--sage-deep);
+    }
+
+    .guide-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .guide-list li {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      font-size: 13px;
+    }
+
+    .guide-num {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--terra);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+
+    .guide-item-title {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .guide-item-desc {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .time-input {
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 11px 12px;
+      font-family: "JetBrains Mono", Pretendard, monospace;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* Preview & export */
+    .preview-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .preview-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .preview-line {
+      font-size: 14px;
+      margin: 6px 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      margin-top: 12px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Fixed bottom bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+
+    .bottom-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn-primary {
+      flex: 1;
+      border: none;
+      background: var(--sage);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 380px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal h2 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .modal p {
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(82px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(12px);
+      background: var(--ink);
+      color: var(--bg);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand-bar">
+      <div class="brand-pill" id="branchLabel">🌿 슬림라운지 · 장위점</div>
+      <button type="button" class="member-chip" id="memberBtn">
+        <span>👤</span>
+        <span id="memberNameText">이름 입력</span>
+      </button>
+    </div>
+
+    <header class="hero">
+      <h1>오늘의 한 걸음</h1>
+      <p>오늘 먹은 것, 움직임, 해낸 한 걸음 하나씩만 남겨도 충분해요.</p>
+    </header>
+
+    <div class="quote-banner">
+      <div class="quote-icon">✨</div>
+      <div>
+        <div class="quote-tag">오늘의 한마디</div>
+        <p class="quote-text" id="dailyQuoteText"></p>
+      </div>
+    </div>
+
+    <section class="week-strip" id="weekStrip" aria-label="최근 7일 기록"></section>
+
+    <section class="card">
+      <div class="stamp-head">
+        <div class="stamp-title">🌿 나의 기록 스탬프</div>
+        <div class="stamp-count" id="stampCount">누적 0일</div>
+      </div>
+      <div class="stamp-grid" id="stampGrid"></div>
+    </section>
+
+    <section class="card">
+      <div class="date-row">
+        <label for="dateInput">기록 날짜</label>
+        <input type="date" id="dateInput" class="date-input" />
+      </div>
+
+      <div class="sec-head">
+        <div class="sec-label">🥗 오늘의 식단 사진</div>
+        <div class="sec-hint" id="photoCountText">0 / 10장</div>
+      </div>
+      <p class="sec-hint" style="margin: -4px 0 10px; line-height: 1.45;">
+        💡 타임스탬프 어플을 사용하시면<br />
+        식사 시간까지 한 번에 확인 가능해요.
+      </p>
+      <div class="photo-grid" id="photoGrid">
+        <label class="photo-add" id="photoAddLabel">
+          <span style="font-size:22px;">📷</span>
+          <span>사진 추가</span>
+          <input type="file" id="photoInput" accept="image/*" multiple />
+        </label>
+      </div>
+      <button type="button" class="guide-toggle" id="hungerGuideToggle">
+        <span>🍽️ 배고픔 지수 &amp; 포만감 지수 가이드</span>
+        <span id="hungerGuideArrow">열기 ▾</span>
+      </button>
+      <div class="guide-panel" id="hungerGuidePanel">
+        <div class="guide-timing">
+          <strong>[배고픔 지수]</strong><br />
+          1. 많이 배고프진 않지만 먹을 만한 상태<br />
+          2. 배가 고프고 위장이 꼬르륵거림. 지금 먹고 싶지만 아직 급하진 않은 상태<br />
+          <span class="guide-item-desc" style="display:block;margin-top:6px;">👉 이 느낌 이상으로 넘어가지 않게 아침/점심/저녁 식사 간격을 <strong>4~5시간</strong> 정도로 설정해 주세요.</span>
+        </div>
+        <div class="guide-timing" style="margin-bottom:0;">
+          <strong>[포만감 지수]</strong><br />
+          1. 배고픔이 거의 사라지고 가벼운 운동이 가능한 상태<br />
+          2. 기분 좋은 포만감 정도로 짧은 거리는 걸을 수 있음<br />
+          <span class="guide-item-desc" style="display:block;margin-top:6px;">👉 이 느낌 정도로 배가 찼을 때 수저를 내려놓으세요! 식사 시간은 <strong>20분 이상</strong>으로 포만감을 뇌가 충분히 인지할 수 있도록 해요.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="sec-head">
+        <div class="sec-label">💧 수분 섭취량</div>
+        <div class="sec-hint">권장 1,500ml+</div>
+      </div>
+      <div class="water-box">
+        <div>
+          <span class="water-val" id="waterVal">0</span><span class="water-unit">ml</span>
+        </div>
+        <div class="sec-hint" id="waterCups">0잔 (200ml 기준)</div>
+      </div>
+      <div class="water-bar-bg">
+        <div class="water-bar-fill" id="waterBar"></div>
+      </div>
+      <div class="water-btns">
+        <button type="button" class="chip-btn water-add" data-delta="200">+200ml 한 컵</button>
+        <button type="button" class="chip-btn water-add" data-delta="500">+500ml 텀블러</button>
+        <button type="button" class="chip-btn" data-delta="-200">-200ml</button>
+        <button type="button" class="chip-btn" id="waterResetBtn">초기화</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="sec-head">
+        <div class="sec-label">☕ 카페인 섭취 기록</div>
+        <div class="sec-hint">얼마나 · 언제 마셨나요?</div>
+      </div>
+      <div class="chips-row" id="caffeineChips">
+        <button type="button" class="chip-btn" data-caf="안 마셨어요">안 마셨어요</button>
+        <button type="button" class="chip-btn" data-caf="아메리카노 1잔">아메리카노 1잔</button>
+        <button type="button" class="chip-btn" data-caf="아메리카노 2잔">아메리카노 2잔</button>
+        <button type="button" class="chip-btn" data-caf="라떼·기타 1잔">라떼·기타 1잔</button>
+      </div>
+      <div class="caffeine-row">
+        <input type="text" id="caffeineAmountInput" placeholder="예: 아이스 아메리카노 1잔 (디카페인 등)" />
+        <input type="time" id="caffeineTimeInput" class="time-input" />
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="sec-head">
+        <div class="sec-label">🌙 수면 시간</div>
+        <div class="sec-hint">어젯밤 얼마나 주무셨나요?</div>
+      </div>
+      <div class="chips-row" id="sleepChips">
+        <button type="button" class="chip-btn" data-sleep="5시간 미만">5시간 미만</button>
+        <button type="button" class="chip-btn" data-sleep="6시간">6시간</button>
+        <button type="button" class="chip-btn" data-sleep="7시간">7시간</button>
+        <button type="button" class="chip-btn" data-sleep="8시간 이상">8시간 이상</button>
+      </div>
+      <input type="text" id="sleepInput" placeholder="예: 7시간 (23:30 ~ 06:30)" />
+      <button type="button" class="guide-toggle" id="sleepGuideToggle">
+        <span>🌙 잠 못 드는 밤을 위한 슬림 수면 가이드</span>
+        <span id="sleepGuideArrow">열기 ▾</span>
+      </button>
+      <div class="guide-panel" id="sleepGuidePanel">
+        <div class="guide-timing">
+          <strong>⏰ 수면 골든타임: 밤 10시~2시</strong><br />
+          성장호르몬과 멜라토닌이 가장 활발히 분비돼요. 늦어도 <strong>밤 10:30~11:30</strong> 사이엔 잠들기!
+        </div>
+        <ol class="guide-list">
+          <li><span class="guide-num">1</span><div><div class="guide-item-title">양치는 잠들기 최소 30분 전에</div><div class="guide-item-desc">양치 직후엔 뇌가 깨어나 숙면을 방해해요.</div></div></li>
+          <li><span class="guide-num">2</span><div><div class="guide-item-title">취침 1시간 전 스마트폰 OFF</div><div class="guide-item-desc">푸른빛은 멜라토닌 분비를 억제해요.</div></div></li>
+          <li><span class="guide-num">3</span><div><div class="guide-item-title">침대는 '잠자는 용도'로만</div><div class="guide-item-desc">일·영상은 침대 밖에서! 뇌에 신호를 주세요.</div></div></li>
+          <li><span class="guide-num">4</span><div><div class="guide-item-title">샤워는 따뜻한 물로</div><div class="guide-item-desc">체온이 떨어지며 자연스럽게 졸음이 와요.</div></div></li>
+          <li><span class="guide-num">5</span><div><div class="guide-item-title">암막커튼으로 창문 가리기</div><div class="guide-item-desc">작은 빛에도 뇌는 '아직 낮이네?'라고 착각해요.</div></div></li>
+          <li><span class="guide-num">6</span><div><div class="guide-item-title">방의 온도는 선선하게</div><div class="guide-item-desc">방이 따뜻하면 몸이 열을 내보내기 어려워 잠드는 속도가 느려져요.</div></div></li>
+          <li><span class="guide-num">7</span><div><div class="guide-item-title">잠들기 1시간 전 걱정 리스트 작성</div><div class="guide-item-desc">생각을 꺼내 적으면 뇌는 정리되었다 생각해요.</div></div></li>
+          <li><span class="guide-num">8</span><div><div class="guide-item-title">아침에 햇빛 10분 쬐기</div><div class="guide-item-desc">생체시계 리셋으로 밤엔 잠이 잘 와요.</div></div></li>
+          <li><span class="guide-num">9</span><div><div class="guide-item-title">오후 2시 이후 카페인 금지</div><div class="guide-item-desc">늦은 카페인은 새벽까지 각성 효과가 이어져요.</div></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="sec-head">
+        <div class="sec-label">🏃‍♀️ 오늘의 활동량</div>
+        <div class="sec-hint">걸음 수·운동 시간</div>
+      </div>
+      <div class="chips-row" id="activityChips">
+        <button type="button" class="chip-btn" data-act="유산소 30분">유산소 30분</button>
+        <button type="button" class="chip-btn" data-act="산책 30분">산책 30분</button>
+        <button type="button" class="chip-btn" data-act="만보 달성">만보 달성</button>
+        <button type="button" class="chip-btn" data-act="가벼운 스트레칭 15분">가벼운 스트레칭 15분</button>
+        <button type="button" class="chip-btn" data-act="필라테스 1시간">필라테스 1시간</button>
+        <button type="button" class="chip-btn" data-act="폼롤러 마사지">폼롤러 마사지</button>
+        <button type="button" class="chip-btn" data-act="계단 오르기">계단 오르기</button>
+      </div>
+      <textarea id="activityInput" rows="2" placeholder="예: 8,200보 걸음 + 필라테스 1시간"></textarea>
+    </section>
+
+    <section class="card">
+      <div class="sec-head">
+        <div class="sec-label">🏅 오늘 해낸 한 걸음</div>
+      </div>
+      <textarea id="doneInput" rows="2" placeholder="예: 야식 참기 성공, 점심 천천히 꼭꼭 씹어 먹기"></textarea>
+    </section>
+
+    <section class="card praise-card">
+      <div class="sec-head">
+        <div class="sec-label">💛 나에게 칭찬 한마디</div>
+      </div>
+      <textarea id="praiseInput" rows="2" placeholder="예: 바쁜 하루였는데도 물 잘 챙겨 마신 나 칭찬해!"></textarea>
+    </section>
+
+    <section class="card">
+      <div class="sec-head">
+        <div class="sec-label">🖼️ 오늘 기록 카드</div>
+        <div class="sec-hint">이미지 저장 가능</div>
+      </div>
+      <div class="preview-card" id="previewCard">
+        <div class="preview-top">
+          <span id="prevMeta">슬림라운지 · 회원</span>
+          <span id="prevDate"></span>
+        </div>
+        <div class="preview-line" id="prevBody"></div>
+      </div>
+      <button type="button" class="btn-secondary" id="saveCardBtn">카드 이미지로 저장하기</button>
+    </section>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <button type="button" class="btn-primary" id="submitBtn">오늘 기록 저장 &amp; 전송하기</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="nameModal">
+    <div class="modal">
+      <h2>반가워요 🌿</h2>
+      <p>슬림라운지 회원님 성함을 알려 주세요. 처음 한 번만 입력하면 이 휴대폰이 기억해요.</p>
+      <input type="text" id="modalNameInput" placeholder="예: 김민지 (또는 민지 1234)" style="margin-bottom: 12px;" />
+      <button type="button" class="btn-primary" id="modalSaveBtn" style="width: 100%;">시작하기</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // 배포 시 지점별 Google Apps Script 웹앱 URL 매핑
+    const BRANCH_CONFIG = {
+      jangwi: {
+        name: "장위점",
+        url: "https://script.google.com/macros/s/AKfycbyGxKaS9k2a80vdL34oU5eIDrXKcSkqCHOr7zJwaJWW1kI3Sj_TDBxsOQvhC9pfKK-WMw/exec"
+      },
+      hoegi: {
+        name: "회기 프리미어점",
+        url: "https://script.google.com/macros/s/AKfycbxb1JooRiFoqcK94pSXo_XW5BJKBgYbWca7PUwVYigXcgX_at2lSnqX0MbNyNSLsjLtrg/exec"
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const branchKey = params.get("b") || (params.get("branch") === "회기 프리미어점" ? "hoegi" : "jangwi");
+    const activeBranch = BRANCH_CONFIG[branchKey] || BRANCH_CONFIG.jangwi;
+    const BRANCH_NAME = activeBranch.name;
+    const APPS_SCRIPT_URL = activeBranch.url;
+    document.getElementById("branchLabel").textContent = "🌿 슬림라운지 · " + BRANCH_NAME;
+
+    const NAME_KEY = "slimlounge_member_name";
+    const LOG_PREFIX = "slimlounge_log_" + BRANCH_NAME + "_";
+
+    function todayStr() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return y + "-" + m + "-" + day;
+    }
+
+    function shiftDate(baseStr, deltaDays) {
+      const [y, m, d] = baseStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d + deltaDays);
+      return (
+        dt.getFullYear() +
+        "-" +
+        String(dt.getMonth() + 1).padStart(2, "0") +
+        "-" +
+        String(dt.getDate()).padStart(2, "0")
+      );
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove("show"), 2400);
+    }
+
+    let currentDate = todayStr();
+    let currentPhotos = [];
+    let currentWater = 0;
+
+    const dateInput = document.getElementById("dateInput");
+    const caffeineAmountInput = document.getElementById("caffeineAmountInput");
+    const caffeineTimeInput = document.getElementById("caffeineTimeInput");
+    const sleepInput = document.getElementById("sleepInput");
+    const activityInput = document.getElementById("activityInput");
+    const doneInput = document.getElementById("doneInput");
+    const praiseInput = document.getElementById("praiseInput");
+
+    const QUOTES = [
+      "완벽하지 않아도 괜찮아요. 오늘 기록한 것만으로도 이미 절반은 성공이에요.",
+      "어제보다 물 한 컵, 10분 더 움직인 오늘의 나를 믿어요.",
+      "몸은 내가 아껴 주고 돌본 만큼 정직하게 반응해 줘요.",
+      "조급함은 내려놓고, 오늘 하루 내 리듬대로 가볍게 걸어가요.",
+      "작은 습관 하나가 쌓여 어느새 가장 단단한 내가 됩니다.",
+      "잘 먹은 한 끼와 기분 좋은 움직임이 오늘을 더 빛나게 해줘요.",
+      "포기하지 않고 다시 돌아온 것만으로도 충분히 대단해요.",
+      "오늘의 나는 어제의 나보다 조금 더 가볍고 건강해지고 있어요.",
+      "나를 다그치기보다 따뜻하게 응원해 주는 하루 보내세요.",
+      "꾸준함은 거창한 게 아니라 오늘 이 한 칸을 채우는 거예요.",
+      "오늘 내 몸을 위해 고른 한 끼가 내일의 컨디션을 만들어요.",
+      "잠깐 흔들려도 괜찮아요. 다시 내 리듬으로 돌아오면 그만이에요.",
+      "숫자보다 중요한 건 어제보다 조금 더 나를 챙긴 오늘의 태도예요.",
+      "천천히 꼭꼭 씹는 20분이 내 몸에게 주는 가장 쉬운 선물이에요.",
+      "물 한 잔 마시고 기지개 한 번, 지금 이 순간도 충분한 관리예요.",
+      "남과 비교하지 말고, 지난주의 나보다 한 걸음만 앞서가 보아요.",
+      "오늘의 땀방울과 가벼운 움직임은 절대 배신하지 않아요.",
+      "잘 자고 잘 마시는 것만으로도 몸의 순환은 이미 달라지고 있어요.",
+      "다이어트는 나를 아끼지 않는 싸움이 아니라, 나를 사랑하는 연습이에요.",
+      "오늘 하루 해낸 작은 선택들이 모여 멋진 변화를 만들어 내요.",
+      "바쁜 하루 속에서도 나를 위한 시간을 낸 당신, 정말 멋져요.",
+      "몸이 가벼워지면 마음의 여유도 함께 자라나요.",
+      "조금 덜 완벽해도 계속 가는 사람이 결국 원하는 곳에 닿아요.",
+      "오늘 내가 나에게 건넨 따뜻한 말 한마디가 가장 큰 힘이에요.",
+      "피곤한 날엔 무리하기보다 일찍 잠드는 것도 훌륭한 루틴이에요.",
+      "내 몸의 배고픔과 포만감 신호에 귀 기울이는 오늘이 되길 바라요.",
+      "한 걸음씩 쌓아 온 기록이 어느새 나의 가장 든든한 증거가 돼요.",
+      "오늘의 가벼운 산책이 내일의 활력을 열어 줄 거예요.",
+      "스스로를 칭찬하는 습관이 몸과 마음을 함께 건강하게 만들어요.",
+      "지금 잘하고 있어요. 오늘도 나만의 속도로 충분히 빛나고 있어요.",
+      "한 달을 채워 가는 작은 발걸음, 오늘도 기분 좋게 시작해 봐요."
+    ];
+
+    function renderQuote(dateStr) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dayIndex = Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+      document.getElementById("dailyQuoteText").textContent = QUOTES[dayIndex % QUOTES.length];
+    }
+
+    function getMemberName() {
+      return localStorage.getItem(NAME_KEY) || "";
+    }
+
+    function refreshMemberUI() {
+      const name = getMemberName();
+      document.getElementById("memberNameText").textContent = name || "이름 입력";
+    }
+
+    function openNameModal() {
+      document.getElementById("modalNameInput").value = getMemberName();
+      document.getElementById("nameModal").classList.add("open");
+    }
+
+    document.getElementById("memberBtn").addEventListener("click", openNameModal);
+    document.getElementById("modalSaveBtn").addEventListener("click", () => {
+      const v = document.getElementById("modalNameInput").value.trim();
+      if (!v) {
+        showToast("성함을 입력해 주세요");
+        return;
+      }
+      localStorage.setItem(NAME_KEY, v);
+      document.getElementById("nameModal").classList.remove("open");
+      refreshMemberUI();
+      renderPreview();
+      showToast("반가워요, " + v + "님!");
+    });
+
+    function getLog(dateStr) {
+      try {
+        const raw = localStorage.getItem(LOG_PREFIX + dateStr);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveLocalLog(dateStr) {
+      const payload = {
+        date: dateStr,
+        branch: BRANCH_NAME,
+        member: getMemberName(),
+        photos: currentPhotos,
+        waterMl: currentWater,
+        caffeineAmount: caffeineAmountInput.value.trim(),
+        caffeineTime: caffeineTimeInput.value,
+        sleep: sleepInput.value.trim(),
+        activity: activityInput.value.trim(),
+        done: doneInput.value.trim(),
+        praise: praiseInput.value.trim(),
+        updatedAt: new Date().toISOString()
+      };
+      localStorage.setItem(LOG_PREFIX + dateStr, JSON.stringify(payload));
+      return payload;
+    }
+
+    function loadDate(dateStr) {
+      currentDate = dateStr;
+      dateInput.value = dateStr;
+      const saved = getLog(dateStr);
+      currentPhotos = saved && Array.isArray(saved.photos) ? saved.photos.slice(0, 10) : [];
+      currentWater = saved && typeof saved.waterMl === "number" ? saved.waterMl : 0;
+      caffeineAmountInput.value = saved ? saved.caffeineAmount || "" : "";
+      caffeineTimeInput.value = saved ? saved.caffeineTime || "" : "";
+      sleepInput.value = saved ? saved.sleep || "" : "";
+      activityInput.value = saved ? saved.activity || "" : "";
+      doneInput.value = saved ? saved.done || "" : "";
+      praiseInput.value = saved ? saved.praise || "" : "";
+      renderQuote(dateStr);
+      renderAll();
+    }
+
+    function renderWeekStrip() {
+      const strip = document.getElementById("weekStrip");
+      strip.textContent = "";
+      const today = todayStr();
+      const dows = ["일", "월", "화", "수", "목", "금", "토"];
+      for (let i = -6; i <= 0; i++) {
+        const dStr = shiftDate(today, i);
+        const [y, m, d] = dStr.split("-").map(Number);
+        const dt = new Date(y, m - 1, d);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "day-btn";
+        if (dStr === currentDate) btn.classList.add("active");
+        if (getLog(dStr)) btn.classList.add("has-log");
+
+        const dowEl = document.createElement("span");
+        dowEl.className = "dow";
+        dowEl.textContent = dStr === today ? "오늘" : dows[dt.getDay()];
+
+        const domEl = document.createElement("span");
+        domEl.className = "dom";
+        domEl.textContent = String(d);
+
+        const dotEl = document.createElement("span");
+        dotEl.className = "dot";
+
+        btn.appendChild(dowEl);
+        btn.appendChild(domEl);
+        btn.appendChild(dotEl);
+        btn.addEventListener("click", () => loadDate(dStr));
+        strip.appendChild(btn);
+      }
+    }
+
+    function renderStamps() {
+      let count = 0;
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(LOG_PREFIX)) count++;
+      }
+      document.getElementById("stampCount").textContent = "누적 " + count + "일";
+      const grid = document.getElementById("stampGrid");
+      grid.textContent = "";
+      const filledInBlock = count === 0 ? 0 : ((count - 1) % 10) + 1;
+      const base = Math.floor((Math.max(count, 1) - 1) / 10) * 10;
+      for (let i = 1; i <= 10; i++) {
+        const cell = document.createElement("div");
+        cell.className = "stamp-cell" + (i <= filledInBlock ? " filled" : "");
+        cell.textContent = i <= filledInBlock ? "🌿" : String(base + i);
+        grid.appendChild(cell);
+      }
+    }
+
+    function renderPhotos() {
+      const grid = document.getElementById("photoGrid");
+      const addLabel = document.getElementById("photoAddLabel");
+      grid.querySelectorAll(".photo-item").forEach((el) => el.remove());
+      currentPhotos.forEach((src, idx) => {
+        const item = document.createElement("div");
+        item.className = "photo-item";
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = "식단 사진 " + (idx + 1);
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "photo-del";
+        del.textContent = "×";
+        del.addEventListener("click", () => {
+          currentPhotos.splice(idx, 1);
+          saveLocalLog(currentDate);
+          renderPhotos();
+          renderPreview();
+        });
+        item.appendChild(img);
+        item.appendChild(del);
+        grid.insertBefore(item, addLabel);
+      });
+      addLabel.style.display = currentPhotos.length >= 10 ? "none" : "flex";
+      document.getElementById("photoCountText").textContent = currentPhotos.length + " / 10장";
+    }
+
+    function renderWater() {
+      document.getElementById("waterVal").textContent = currentWater.toLocaleString();
+      document.getElementById("waterCups").textContent = Math.round((currentWater / 200) * 10) / 10 + "잔 (200ml 기준)";
+      const pct = Math.min(100, Math.round((currentWater / 1500) * 100));
+      document.getElementById("waterBar").style.width = pct + "%";
+    }
+
+    function renderPreview() {
+      const name = getMemberName() || "회원";
+      document.getElementById("prevMeta").textContent = "슬림라운지 " + BRANCH_NAME + " · " + name + "님";
+      document.getElementById("prevDate").textContent = currentDate;
+      const cafText = caffeineAmountInput.value.trim()
+        ? caffeineAmountInput.value.trim() + (caffeineTimeInput.value ? " (" + caffeineTimeInput.value + ")" : "")
+        : "-";
+      const lines = [
+        "🥗 식단 사진: " + currentPhotos.length + "장",
+        "💧 수분 섭취: " + currentWater.toLocaleString() + "ml",
+        "☕ 카페인: " + cafText,
+        "🌙 수면 시간: " + (sleepInput.value.trim() || "-"),
+        "🏃‍♀️ 활동량: " + (activityInput.value.trim() || "-"),
+        "🏅 오늘 해낸 한 걸음: " + (doneInput.value.trim() || "-"),
+        "💛 나에게 칭찬: " + (praiseInput.value.trim() || "-")
+      ];
+      document.getElementById("prevBody").textContent = lines.join("\n");
+    }
+
+    function renderAll() {
+      renderWeekStrip();
+      renderStamps();
+      renderPhotos();
+      renderWater();
+      renderPreview();
+    }
+
+    // Photo compression
+    function resizeImage(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 800;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", 0.72));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("photoInput").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      const room = 10 - currentPhotos.length;
+      for (const file of files.slice(0, room)) {
+        const dataUrl = await resizeImage(file);
+        currentPhotos.push(dataUrl);
+      }
+      e.target.value = "";
+      saveLocalLog(currentDate);
+      renderPhotos();
+      renderPreview();
+      renderWeekStrip();
+      renderStamps();
+    });
+
+    document.querySelectorAll("[data-delta]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const delta = Number(btn.getAttribute("data-delta"));
+        currentWater = Math.max(0, currentWater + delta);
+        saveLocalLog(currentDate);
+        renderWater();
+        renderPreview();
+      });
+    });
+
+    document.getElementById("waterResetBtn").addEventListener("click", () => {
+      currentWater = 0;
+      saveLocalLog(currentDate);
+      renderWater();
+      renderPreview();
+    });
+
+    document.querySelectorAll("[data-act]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tag = btn.getAttribute("data-act");
+        const cur = activityInput.value.trim();
+        activityInput.value = cur ? cur + ", " + tag : tag;
+        saveLocalLog(currentDate);
+        renderPreview();
+      });
+    });
+
+    document.getElementById("hungerGuideToggle").addEventListener("click", () => {
+      const panel = document.getElementById("hungerGuidePanel");
+      const open = panel.classList.toggle("open");
+      document.getElementById("hungerGuideArrow").textContent = open ? "접기 ▴" : "열기 ▾";
+    });
+
+    document.getElementById("sleepGuideToggle").addEventListener("click", () => {
+      const panel = document.getElementById("sleepGuidePanel");
+      const open = panel.classList.toggle("open");
+      document.getElementById("sleepGuideArrow").textContent = open ? "접기 ▴" : "열기 ▾";
+    });
+
+    document.querySelectorAll("[data-caf]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = btn.getAttribute("data-caf");
+        caffeineAmountInput.value = val;
+        if (val === "안 마셨어요") {
+          caffeineTimeInput.value = "";
+        } else if (!caffeineTimeInput.value) {
+          const now = new Date();
+          caffeineTimeInput.value =
+            String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+        }
+        saveLocalLog(currentDate);
+        renderPreview();
+      });
+    });
+
+    document.querySelectorAll("[data-sleep]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        sleepInput.value = btn.getAttribute("data-sleep");
+        saveLocalLog(currentDate);
+        renderPreview();
+      });
+    });
+
+    [caffeineAmountInput, caffeineTimeInput, sleepInput, activityInput, doneInput, praiseInput].forEach((el) => {
+      el.addEventListener("input", () => {
+        saveLocalLog(currentDate);
+        renderPreview();
+      });
+    });
+
+    dateInput.addEventListener("change", () => {
+      if (dateInput.value) loadDate(dateInput.value);
+    });
+
+    // Save card image
+    document.getElementById("saveCardBtn").addEventListener("click", () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 900;
+      canvas.height = 760;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#f6f4ef";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#e2dcd0";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(44, 44, 812, 672, 32);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#5c7a67";
+      ctx.font = "bold 26px sans-serif";
+      ctx.fillText("SLIM LOUNGE · " + BRANCH_NAME, 88, 110);
+
+      ctx.fillStyle = "#6e7268";
+      ctx.font = "24px sans-serif";
+      ctx.fillText((getMemberName() || "회원") + "님 · " + currentDate, 88, 152);
+
+      const cafCardText = caffeineAmountInput.value.trim()
+        ? caffeineAmountInput.value.trim() + (caffeineTimeInput.value ? " (" + caffeineTimeInput.value + ")" : "")
+        : "-";
+      const rows = [
+        ["식단 사진", currentPhotos.length + "장 기록"],
+        ["수분 · 카페인", currentWater.toLocaleString() + "ml / " + cafCardText],
+        ["수면 · 활동량", (sleepInput.value.trim() || "-") + " / " + (activityInput.value.trim() || "-")],
+        ["오늘 해낸 한 걸음", doneInput.value.trim() || "-"],
+        ["나에게 칭찬", praiseInput.value.trim() || "-"]
+      ];
+
+      let y = 230;
+      rows.forEach(([label, val]) => {
+        ctx.fillStyle = "#5c7a67";
+        ctx.font = "bold 22px sans-serif";
+        ctx.fillText(label, 88, y);
+
+        ctx.fillStyle = "#242622";
+        ctx.font = "26px sans-serif";
+        const clipped = val.length > 34 ? val.slice(0, 34) + "…" : val;
+        ctx.fillText(clipped, 88, y + 38);
+        y += 96;
+      });
+
+      const a = document.createElement("a");
+      a.download = "slimlounge-" + currentDate + ".png";
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+      showToast("카드 이미지를 저장했어요");
+    });
+
+    // Submit & sync
+    document.getElementById("submitBtn").addEventListener("click", async () => {
+      if (!getMemberName()) {
+        openNameModal();
+        return;
+      }
+      const btn = document.getElementById("submitBtn");
+      const payload = saveLocalLog(currentDate);
+      renderWeekStrip();
+      renderStamps();
+
+      if (!APPS_SCRIPT_URL) {
+        showToast("시안 저장 완료! (배포 시 지점 시트로 전송돼요)");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "전송 중...";
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        showToast("오늘 기록이 지점 시트에 저장됐어요!");
+      } catch (err) {
+        showToast("전송에 실패했어요. 잠시 후 다시 눌러 주세요.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "오늘 기록 저장 & 전송하기";
+      }
+    });
+
+    refreshMemberUI();
+    loadDate(currentDate);
+    if (!getMemberName()) openNameModal();
+  </script>
+</body>
+</html>
