@@ -660,6 +660,16 @@
       cursor: default;
     }
 
+    /* 전송 중에는 손가락이 닿아도 클릭이 먹지 않게 한 번 더 막아 둔다 */
+    .btn-primary.is-busy {
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .btn-primary.is-done {
+      background: var(--sage-deep);
+    }
+
     /* Modal */
     .modal-backdrop {
       position: fixed;
@@ -1402,12 +1412,90 @@
     });
 
     // Submit & sync
-    document.getElementById("submitBtn").addEventListener("click", async () => {
+    // 한 번 누르면 전송이 끝날 때까지 isSubmitting = true 로 잠그고 버튼도 비활성화한다.
+    // (요청 중 재클릭은 무시, 실패했을 때만 다시 활성화, 성공하면 "저장 완료" 표시)
+    const submitBtn = document.getElementById("submitBtn");
+    const SUBMIT_IDLE_TEXT = "오늘 기록 저장 & 전송하기";
+    const SUBMIT_TIMEOUT_MS = 90 * 1000;
+    const DUP_GUARD_MS = 3 * 60 * 1000;
+    const LAST_SEND_KEY = "slimlounge_lastsend_" + BRANCH_NAME + "_";
+
+    let isSubmitting = false;
+    let submitDoneTimer = null;
+
+    function hashString(str) {
+      let h = 5381;
+      for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+      return (h >>> 0).toString(36);
+    }
+
+    function payloadSignature(payload) {
+      return (
+        hashString(
+          JSON.stringify([
+            payload.date,
+            payload.member,
+            payload.waterMl,
+            payload.caffeineAmount,
+            payload.caffeineTime,
+            payload.sleep,
+            payload.activity,
+            payload.done,
+            payload.praise,
+            payload.photos
+          ])
+        ) +
+        "-" +
+        payload.photos.length
+      );
+    }
+
+    function getLastSend(dateStr) {
+      try {
+        const raw = localStorage.getItem(LAST_SEND_KEY + dateStr);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function markSent(dateStr, sig) {
+      try {
+        localStorage.setItem(LAST_SEND_KEY + dateStr, JSON.stringify({ sig: sig, at: Date.now() }));
+      } catch {
+        /* 저장 공간이 꽉 찼을 때는 그냥 넘어간다 */
+      }
+    }
+
+    // busy: 전송 중(비활성) · done: 저장 완료(잠깐 비활성) · fail/idle: 다시 누를 수 있음
+    function setSubmitState(state, note) {
+      clearTimeout(submitDoneTimer);
+      submitBtn.classList.toggle("is-busy", state === "busy");
+      submitBtn.classList.toggle("is-done", state === "done");
+
+      if (state === "busy") {
+        submitBtn.disabled = true;
+        submitBtn.setAttribute("aria-busy", "true");
+        submitBtn.textContent = note || "저장 중...";
+      } else if (state === "done") {
+        submitBtn.disabled = true;
+        submitBtn.removeAttribute("aria-busy");
+        submitBtn.textContent = "저장 완료 ✓";
+        submitDoneTimer = setTimeout(() => setSubmitState("idle"), 2600);
+      } else {
+        submitBtn.disabled = false;
+        submitBtn.removeAttribute("aria-busy");
+        submitBtn.textContent = state === "fail" ? "전송 실패 · 다시 눌러 주세요" : SUBMIT_IDLE_TEXT;
+      }
+    }
+
+    submitBtn.addEventListener("click", async () => {
+      if (isSubmitting) return;
       if (!getMemberName()) {
         openNameModal();
         return;
       }
-      const btn = document.getElementById("submitBtn");
+
       const payload = saveLocalLog(currentDate);
       renderWeekStrip();
       renderStamps();
@@ -1417,21 +1505,52 @@
         return;
       }
 
-      btn.disabled = true;
-      btn.textContent = "전송 중...";
+      // 같은 내용을 방금 보냈다면 시트에 같은 줄을 또 쌓지 않는다.
+      const sig = payloadSignature(payload);
+      const lastSend = getLastSend(currentDate);
+      if (lastSend && lastSend.sig === sig && Date.now() - lastSend.at < DUP_GUARD_MS) {
+        showToast("방금 전송한 기록이에요. 시트를 확인해 주세요.");
+        return;
+      }
+
+      isSubmitting = true;
+      setSubmitState(
+        "busy",
+        payload.photos.length ? "저장 중... (사진 " + payload.photos.length + "장)" : "저장 중..."
+      );
+
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timeoutTimer = controller ? setTimeout(() => controller.abort(), SUBMIT_TIMEOUT_MS) : null;
+      let ok = false;
+      let timedOut = false;
+
       try {
         await fetch(APPS_SCRIPT_URL, {
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(payload),
+          signal: controller ? controller.signal : undefined
         });
-        showToast("오늘 기록이 지점 시트에 저장됐어요!");
+        ok = true;
       } catch (err) {
-        showToast("전송에 실패했어요. 잠시 후 다시 눌러 주세요.");
+        timedOut = !!err && err.name === "AbortError";
       } finally {
-        btn.disabled = false;
-        btn.textContent = "오늘 기록 저장 & 전송하기";
+        if (timeoutTimer) clearTimeout(timeoutTimer);
+        isSubmitting = false;
+      }
+
+      if (ok) {
+        markSent(currentDate, sig);
+        setSubmitState("done");
+        showToast("오늘 기록이 지점 시트에 저장됐어요!");
+      } else {
+        setSubmitState("fail");
+        showToast(
+          timedOut
+            ? "전송이 오래 걸려요. 시트에 이미 저장됐는지 확인한 뒤 다시 눌러 주세요."
+            : "전송에 실패했어요. 잠시 후 다시 눌러 주세요."
+        );
       }
     });
 
