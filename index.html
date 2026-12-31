@@ -623,6 +623,54 @@
       cursor: pointer;
     }
 
+    /* Done history */
+    .done-history {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .done-history-item {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .done-history-item.active {
+      border-color: var(--sage);
+      background: var(--sage-soft);
+    }
+
+    .done-history-date {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--sage-deep);
+      margin-bottom: 4px;
+    }
+
+    .done-history-text {
+      font-size: 14px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .done-history-empty {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--muted);
+      background: var(--surface-soft);
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
     /* Fixed bottom bar */
     .bottom-bar {
       position: fixed;
@@ -925,6 +973,14 @@
       </div>
       <button type="button" class="btn-secondary" id="saveCardBtn">카드 이미지로 저장하기</button>
     </section>
+
+    <section class="card">
+      <div class="sec-head">
+        <div class="sec-label">🌿 내가 해낸 한 걸음 모아보기</div>
+        <div class="sec-hint" id="doneHistoryCount"></div>
+      </div>
+      <div class="done-history" id="doneHistory"></div>
+    </section>
   </div>
 
   <div class="bottom-bar">
@@ -1226,12 +1282,66 @@
       document.getElementById("prevBody").textContent = lines.join("\n");
     }
 
+    function renderDoneHistory() {
+      const list = document.getElementById("doneHistory");
+      const countEl = document.getElementById("doneHistoryCount");
+      const entries = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key || !key.startsWith(LOG_PREFIX)) continue;
+        const dateStr = key.slice(LOG_PREFIX.length);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) continue;
+        const log = getLog(dateStr);
+        const done = log && typeof log.done === "string" ? log.done.trim() : "";
+        if (done) entries.push({ dateStr, done });
+      }
+      entries.sort((a, b) => b.dateStr.localeCompare(a.dateStr));
+
+      countEl.textContent = entries.length ? "총 " + entries.length + "개" : "";
+      list.textContent = "";
+
+      if (!entries.length) {
+        const empty = document.createElement("div");
+        empty.className = "done-history-empty";
+        empty.textContent = "아직 적은 한 걸음이 없어요. 오늘 해낸 한 걸음을 적으면 여기에 날짜별로 모여요.";
+        list.appendChild(empty);
+        return;
+      }
+
+      const today = todayStr();
+      const dows = ["일", "월", "화", "수", "목", "금", "토"];
+      entries.forEach(({ dateStr, done }) => {
+        const [y, m, d] = dateStr.split("-").map(Number);
+        const dt = new Date(y, m - 1, d);
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "done-history-item" + (dateStr === currentDate ? " active" : "");
+
+        const dateEl = document.createElement("div");
+        dateEl.className = "done-history-date";
+        dateEl.textContent = (dateStr === today ? "오늘 · " : "") + m + "월 " + d + "일 " + dows[dt.getDay()] + "요일";
+
+        const textEl = document.createElement("div");
+        textEl.className = "done-history-text";
+        textEl.textContent = done;
+
+        item.appendChild(dateEl);
+        item.appendChild(textEl);
+        item.addEventListener("click", () => {
+          loadDate(dateStr);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+        list.appendChild(item);
+      });
+    }
+
     function renderAll() {
       renderWeekStrip();
       renderStamps();
       renderPhotos();
       renderWater();
       renderPreview();
+      renderDoneHistory();
     }
 
     // Photo compression
@@ -1347,6 +1457,7 @@
       el.addEventListener("input", () => {
         saveLocalLog(currentDate);
         renderPreview();
+        if (el === doneInput) renderDoneHistory();
       });
     });
 
